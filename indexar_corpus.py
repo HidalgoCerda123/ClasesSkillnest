@@ -126,8 +126,20 @@ def crear_chunks(corpus: dict = CORPUS) -> list[Document]:
     )
     return splitter.create_documents(
         list(corpus.values()),
-        metadatas=[{"documento": nombre} for nombre in corpus],
+        metadatas=[{"fuente": f"{nombre}.md"} for nombre in corpus],
     )
+
+
+def crear_ids(chunks: list[Document]) -> list[str]:
+    """Un id estable por chunk (manejo_de_errores_0, ...): hace falta para
+    actualizar o borrar chunks sueltos sin reindexar todo (Bloque 27)."""
+    contadores: dict[str, int] = {}
+    ids = []
+    for chunk in chunks:
+        base = chunk.metadata["fuente"].removesuffix(".md")
+        ids.append(f"{base}_{contadores.get(base, 0)}")
+        contadores[base] = contadores.get(base, 0) + 1
+    return ids
 
 
 def crear_embeddings() -> GoogleGenerativeAIEmbeddings:
@@ -141,7 +153,7 @@ def crear_embeddings() -> GoogleGenerativeAIEmbeddings:
 if __name__ == "__main__":
     chunks = crear_chunks()
     for chunk in chunks:
-        print(f"{len(chunk.page_content):>4} caracteres | {chunk.metadata['documento']}")
+        print(f"{len(chunk.page_content):>4} caracteres | {chunk.metadata['fuente']}")
 
     embeddings = crear_embeddings()
 
@@ -152,6 +164,7 @@ if __name__ == "__main__":
     Chroma.from_documents(
         documents=chunks,
         embedding=embeddings,
+        ids=crear_ids(chunks),
         persist_directory=DIRECTORIO_VECTORSTORE,
     )
     print(f"Indexados {len(chunks)} chunks de {len(CORPUS)} documentos en {DIRECTORIO_VECTORSTORE}")

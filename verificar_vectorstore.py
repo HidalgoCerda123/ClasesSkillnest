@@ -20,4 +20,4 @@ if __name__ == "__main__":
     pregunta = " ".join(sys.argv[1:]) or "¿Qué pasa si recibo un error 429?"
     print(f"\nPregunta: {pregunta}")
     for chunk in vectorstore.similarity_search(pregunta, k=2):
-        print(f"- [{chunk.metadata['documento']}] {chunk.page_content}")
+        print(f"- [{chunk.metadata['fuente']}] {chunk.page_content}")
