@@ -1,0 +1,18 @@
+Fecha: 2026-11-29
+Configuracion: k=3, chunk_size=300, chunk_overlap=50
+0.33 1.00 ¿Qué pasa si la API devuelve un error 429?
+0.33 1.00 ¿Por qué no se reintenta un error 401?
+0.33 0.33 ¿Qué errores se reintentan y cuáles no?
+0.33 1.00 ¿Cuántas veces se reintenta una llamada?
+0.33 1.00 ¿Cuánto se espera entre reintentos y para qué sirve el jitter?
+0.33 1.00 ¿Qué mensaje recibe el usuario si fallan todos los intentos?
+0.33 1.00 ¿Cuánto cuesta un token de entrada y uno de salida en la prueba?
+0.33 1.00 ¿Cómo se acumula el costo total de la sesión?
+0.33 1.00 ¿Cómo se responde a un mensaje que es una queja?
+0.33 1.00 ¿Qué responde el sistema si falla la cadena de queja?
+0.33 1.00 ¿Qué porcentaje se devuelve si pasaron 20 días desde la compra?
+0.33 1.00 ¿Por qué el reembolso necesita aprobación humana?
+0.33 1.00 ¿Dónde queda registrada cada interacción del agente?
+0.67 1.00 ¿Por qué un F1 bajo no significa que la respuesta esté mal?
+0.33 1.00 ¿Qué comprueba test_agente_supervision?
+promedio -> precision: 0.36 recall: 0.96
