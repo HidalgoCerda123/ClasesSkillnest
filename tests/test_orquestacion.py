@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
-from enrutamiento import (
+from src.enrutamiento import (
     construir_cadena_con_enrutamiento,
     construir_cadena_queja_segura,
     construir_paso_clasificacion,

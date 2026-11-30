@@ -2,9 +2,9 @@
 
 Suma al agente de agente_con_herramientas.py una herramienta de riesgo alto
 (generar_reembolso) que no se ejecuta sin aprobación humana, y deja registro
-de cada decisión en trazas_agente.jsonl.
+de cada decisión en docs/trazas_agente.jsonl.
 
-Ejecutar desde una terminal real: python agente_supervision.py
+Ejecutar desde una terminal real: python -m src.agente_supervision
 """
 
 import json
@@ -17,7 +17,7 @@ from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field
 
-from agente_con_herramientas import (
+from src.agente_con_herramientas import (
     calcular_reembolso,
     construir_agente_con_memoria,
     construir_ejecutor,
@@ -26,8 +26,8 @@ from agente_con_herramientas import (
 )
 from src.consumir_gemini import MODELO
 
-ARCHIVO_TRAZAS = "trazas_agente.jsonl"
-ARCHIVO_APROBACIONES = "aprobaciones_agente.jsonl"
+ARCHIVO_TRAZAS = "docs/trazas_agente.jsonl"
+ARCHIVO_APROBACIONES = "docs/aprobaciones_agente.jsonl"
 
 registro_aprobaciones = []
 

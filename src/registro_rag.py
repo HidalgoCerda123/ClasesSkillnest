@@ -1,8 +1,8 @@
 """Latencia y costo del flujo RAG completo (Bloque 28).
 
-Uso: python registro_rag.py [--k N] "pregunta"
+Uso: python -m src.registro_rag [--k N] "pregunta"
 Cada consulta se mide por etapa y se añade como una línea a
-registros_latencia_costo.jsonl (JSON Lines: un objeto por línea).
+docs/registros_latencia_costo.jsonl (JSON Lines: un objeto por línea).
 """
 
 import json
@@ -16,11 +16,11 @@ from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from indexar_corpus import crear_embeddings
-from recuperacion import DIRECTORIO_VECTORSTORE, PROMPT_TEMPLATE, formatear_contexto
+from src.indexar_corpus import crear_embeddings
+from src.recuperacion import DIRECTORIO_VECTORSTORE, PROMPT_TEMPLATE, formatear_contexto
 from src.consumir_gemini import MODELO
 
-ARCHIVO_REGISTROS = "registros_latencia_costo.jsonl"
+ARCHIVO_REGISTROS = "docs/registros_latencia_costo.jsonl"
 
 
 @contextmanager

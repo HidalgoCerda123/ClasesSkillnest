@@ -5,7 +5,7 @@ devolver SIEMPRE un JSON con formato fijo: {"categoria": ..., "prioridad": ...}.
 Es un problema de comportamiento (formato y criterio consistentes), no de
 información faltante: por eso se resuelve con tuning y no con RAG.
 
-Uso: python dataset_tuning.py   (valida el dataset; no envía ningún trabajo)
+Uso: python -m src.dataset_tuning   (valida el dataset; no envía ningún trabajo)
 """
 
 import json

@@ -1,6 +1,6 @@
 """Indexa el corpus de la miniaplicación en Chroma (Bloque 24).
 
-Se ejecuta una sola vez (o cuando cambia el corpus): python indexar_corpus.py
+Se ejecuta una sola vez (o cuando cambia el corpus): python -m src.indexar_corpus
 Las consultas posteriores se reconectan con Chroma(persist_directory=...)
 sin volver a calcular embeddings (ver verificar_vectorstore.py).
 """

@@ -1,6 +1,6 @@
 """Evaluación de la recuperación: precisión y recall @k (Bloque 27).
 
-Uso: python evaluacion_recuperacion.py [k]      (k = 3 por defecto)
+Uso: python -m src.evaluacion_recuperacion [k]      (k = 3 por defecto)
 Cada corrida guarda un archivo nuevo (resultados_evaluacion.txt, luego
 resultados_evaluacion_2.txt, ...) para poder comparar configuraciones.
 """
@@ -11,8 +11,8 @@ from datetime import date
 
 from langchain_chroma import Chroma
 
-from indexar_corpus import SOLAPAMIENTO_CHUNK, TAMANO_CHUNK, crear_embeddings
-from recuperacion import DIRECTORIO_VECTORSTORE
+from src.indexar_corpus import SOLAPAMIENTO_CHUNK, TAMANO_CHUNK, crear_embeddings
+from src.recuperacion import DIRECTORIO_VECTORSTORE
 
 K = 3
 

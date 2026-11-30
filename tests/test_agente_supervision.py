@@ -2,7 +2,7 @@ import json
 import time
 from types import SimpleNamespace
 
-import agente_supervision as sup
+from src import agente_supervision as sup
 
 
 def test_aprobacion_solo_con_s(monkeypatch):

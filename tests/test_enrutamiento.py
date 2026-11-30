@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 from langchain_core.messages import AIMessage
 
-from enrutamiento import (
+from src.enrutamiento import (
     construir_cadena_con_enrutamiento,
     construir_paso_clasificacion,
 )

@@ -4,7 +4,7 @@ Se reconecta al vector store creado por indexar_corpus.py (nunca reindexa) y
 arma un prompt con los k chunks más cercanos a la pregunta, numerados para
 que el modelo cite cada afirmación como [1], [2]...
 
-Uso: python recuperacion.py "¿Cuántas veces se reintenta una llamada?"
+Uso: python -m src.recuperacion "¿Cuántas veces se reintenta una llamada?"
 """
 
 import os
@@ -15,13 +15,13 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from indexar_corpus import crear_embeddings
+from src.indexar_corpus import crear_embeddings
 from src.consumir_gemini import MODELO
 
 # Ruta absoluta: si fuera relativa y se ejecutara desde otra carpeta, Chroma
 # crearía un índice vacío en silencio.
 DIRECTORIO_VECTORSTORE = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "vectorstore"
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vectorstore"
 )
 
 PROMPT_TEMPLATE = """Responde la pregunta usando SOLO el contexto.

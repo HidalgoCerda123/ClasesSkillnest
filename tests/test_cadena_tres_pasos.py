@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 from langchain_core.messages import AIMessage
 
-from cadena_tres_pasos import construir_cadena
+from src.cadena_tres_pasos import construir_cadena
 
 
 def test_cadena_conecta_los_tres_pasos():

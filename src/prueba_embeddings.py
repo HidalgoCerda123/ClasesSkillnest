@@ -1,6 +1,6 @@
 """Comprueba que la clave y el modelo de embeddings funcionan (Bloque 24)."""
 
-from indexar_corpus import crear_embeddings
+from src.indexar_corpus import crear_embeddings
 
 if __name__ == "__main__":
     embeddings = crear_embeddings()  # termina con SystemExit si falta la clave

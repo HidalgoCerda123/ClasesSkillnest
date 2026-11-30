@@ -4,7 +4,7 @@ import sys
 
 from langchain_chroma import Chroma
 
-from indexar_corpus import DIRECTORIO_VECTORSTORE, crear_embeddings
+from src.indexar_corpus import DIRECTORIO_VECTORSTORE, crear_embeddings
 
 if __name__ == "__main__":
     vectorstore = Chroma(
@@ -14,7 +14,7 @@ if __name__ == "__main__":
     cantidad = vectorstore._collection.count()
     print(f"Chunks en {DIRECTORIO_VECTORSTORE}: {cantidad}")
     if cantidad == 0:
-        raise SystemExit("El vector store está vacío: ejecuta antes python indexar_corpus.py.")
+        raise SystemExit("El vector store está vacío: ejecuta antes python -m src.indexar_corpus.")
 
     # Una consulta de ejemplo: solo calcula el embedding de la pregunta.
     pregunta = " ".join(sys.argv[1:]) or "¿Qué pasa si recibo un error 429?"
