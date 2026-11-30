@@ -67,6 +67,16 @@ class ArgumentosReembolso(BaseModel):
     )
 
 
+def porcentaje_de_reembolso(dias_desde_compra: int):
+    """Regla de reembolso compartida con la API: 100 % hasta 10 días, 80 % hasta
+    30 días y None (no corresponde) después."""
+    if dias_desde_compra <= 10:
+        return 100
+    if dias_desde_compra <= 30:
+        return 80
+    return None
+
+
 @tool("calcular_reembolso", args_schema=ArgumentosReembolso)
 def calcular_reembolso(precio: float, dias_desde_compra: int) -> str:
     """Úsala cuando el cliente pregunte cuánto dinero le devolverían al
@@ -74,11 +84,8 @@ def calcular_reembolso(precio: float, dias_desde_compra: int) -> str:
     try:
         if precio < 0 or dias_desde_compra < 0:
             return "El precio y los días desde la compra no pueden ser negativos."
-        if dias_desde_compra <= 10:
-            porcentaje = 100
-        elif dias_desde_compra <= 30:
-            porcentaje = 80
-        else:
+        porcentaje = porcentaje_de_reembolso(dias_desde_compra)
+        if porcentaje is None:
             return "Han pasado más de 30 días: ya no corresponde reembolso."
         monto = precio * porcentaje / 100
         return f"Corresponde un reembolso del {porcentaje}%: ${monto:.0f}."
