@@ -18,7 +18,7 @@
 
 ## Diagrama de arquitectura
  
- [Diagrama de Arquitectura] - (docs/diagrama_arquitectura.png)
+ [Diagrama de Arquitectura] - (docs/diagrama_arquitectura_cliente.png)
 
 ## Comparación de candidatos
   

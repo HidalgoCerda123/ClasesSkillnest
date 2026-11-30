@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="840" viewBox="0 0 1300 840" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+    </marker>
+    <marker id="flechaAzul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f6fb5"/>
+    </marker>
+  </defs>
+  <rect width="1300" height="840" fill="#ffffff"/>
+  <text x="650" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#222">Arquitectura del asistente de soporte</text>
+
+  <!-- Frontera del contenedor -->
+  <rect x="260" y="80" width="740" height="650" rx="16" fill="#f4f8fc" stroke="#1f6fb5" stroke-width="3" stroke-dasharray="14 8"/>
+  <text x="280" y="108" font-size="16" font-weight="700" fill="#1f6fb5">Frontera del contenedor Docker (todo lo de adentro corre junto)</text>
+
+  <!-- Cajas -->
+  <g stroke="#222" stroke-width="2.5" fill="#ffffff">
+    <rect x="30"  y="150" width="190" height="80" rx="12"/>   <!-- usuario -->
+    <rect x="470" y="150" width="260" height="80" rx="12"/>   <!-- API -->
+    <rect x="410" y="330" width="380" height="110" rx="12"/>  <!-- orquestador -->
+    <rect x="290" y="590" width="260" height="90" rx="12"/>   <!-- chroma -->
+    <rect x="690" y="590" width="270" height="90" rx="12"/>   <!-- registros -->
+    <rect x="30"  y="330" width="190" height="110" rx="12"/>  <!-- supervisor -->
+    <rect x="1040" y="330" width="230" height="110" rx="12"/> <!-- gemini -->
+    <rect x="1040" y="590" width="230" height="90" rx="12" stroke="#1f6fb5" fill="#eaf3fb"/> <!-- .env -->
+  </g>
+  <g font-size="18" font-weight="700" fill="#222" text-anchor="middle">
+    <text x="125" y="186">Cliente</text>
+    <text x="125" y="208" font-size="14" font-weight="400">(equipo de soporte)</text>
+    <text x="600" y="186">API HTTP (FastAPI)</text>
+    <text x="600" y="208" font-size="14" font-weight="400">expone /consulta</text>
+    <text x="600" y="372">Orquestador</text>
+    <text x="600" y="396" font-size="14" font-weight="400">agente con herramientas y memoria (LangChain)</text>
+    <text x="600" y="416" font-size="14" font-weight="400">filtro anti-inyección y punto de aprobación (LangGraph)</text>
+    <text x="420" y="628">Chroma</text>
+    <text x="420" y="652" font-size="14" font-weight="400">vectorstore/ (volumen persistente)</text>
+    <text x="825" y="628">Registros JSON</text>
+    <text x="825" y="652" font-size="14" font-weight="400">trazas, aprobaciones, consumo</text>
+    <text x="125" y="372">Supervisor</text>
+    <text x="125" y="396">humano</text>
+    <text x="125" y="418" font-size="14" font-weight="400">aprueba reembolsos</text>
+    <text x="1155" y="372">API de Gemini</text>
+    <text x="1155" y="396" font-size="14" font-weight="400">embeddings y generación</text>
+    <text x="1155" y="416" font-size="14" font-weight="400">(servicio externo)</text>
+    <text x="1155" y="622" fill="#1f6fb5">Archivo .env</text>
+    <text x="1155" y="646" font-size="14" font-weight="400" fill="#1f6fb5">GEMINI_API_KEY</text>
+    <text x="1155" y="666" font-size="14" font-weight="400" fill="#1f6fb5">(fuera del repositorio y de la imagen)</text>
+  </g>
+
+  <!-- Flechas y lo que viaja -->
+  <g stroke="#c0392b" stroke-width="2.5" fill="none" marker-end="url(#flecha)">
+    <line x1="220" y1="190" x2="470" y2="190"/>
+    <line x1="620" y1="230" x2="620" y2="330"/>
+    <line x1="580" y1="330" x2="580" y2="230"/>
+    <line x1="440" y1="440" x2="410" y2="590"/>
+    <line x1="500" y1="590" x2="520" y2="440"/>
+    <line x1="720" y1="440" x2="760" y2="590"/>
+    <line x1="790" y1="365" x2="1040" y2="365"/>
+    <line x1="1040" y1="408" x2="790" y2="408"/>
+    <line x1="410" y1="365" x2="220" y2="365"/>
+    <line x1="220" y1="408" x2="410" y2="408"/>
+  </g>
+  <line x1="1040" y1="635" x2="790" y2="430" stroke="#1f6fb5" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#flechaAzul)"/>
+
+  <g font-size="13" fill="#c0392b">
+    <text x="262" y="180">mensaje del cliente</text>
+    <text x="632" y="272">mensaje + session_id</text>
+    <text x="565" y="272" text-anchor="end">respuesta con citas [n]</text>
+    <text x="412" y="515" text-anchor="end">vector de la pregunta</text>
+    <text x="530" y="515">3 fragmentos + fuente</text>
+    <text x="765" y="520">traza, aprobación</text>
+    <text x="765" y="537">y consumo</text>
+    <text x="915" y="355" text-anchor="middle">prompt + contexto citado</text>
+    <text x="915" y="428" text-anchor="middle">respuesta + tokens</text>
+    <text x="335" y="355" text-anchor="middle">pide aprobación</text>
+    <text x="335" y="428" text-anchor="middle">decisión s / n</text>
+  </g>
+  <text x="906" y="548" font-size="13" fill="#1f6fb5" transform="rotate(39.4 906 548)" text-anchor="middle">clave como variable de entorno</text>
+
+  <text x="30" y="790" font-size="14" fill="#555">Línea roja: datos que viajan. Línea azul punteada: la clave, que entra al contenedor solo en tiempo de ejecución.</text>
+</svg>
