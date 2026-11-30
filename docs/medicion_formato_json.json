@@ -1,0 +1,128 @@
+{
+  "prompt": "Clasifica el siguiente mensaje de soporte. Responde únicamente con un JSON con las claves \"categoria\" (pregunta, queja o sugerencia) y \"prioridad\" (alta, media o baja).\n\nMensaje: {m}",
+  "modelo": "gemini-3.5-flash-lite",
+  "incumplen": 13,
+  "total": 20,
+  "casos": [
+    {
+      "mensaje": "¿Dónde descargo la factura de mi último pedido?",
+      "categoria_esperada": "pregunta",
+      "salida": "```json\n{\n  \"categoria\": \"pregunta\",\n  \"prioridad\": \"baja\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "¿Se puede pagar en cuotas con tarjeta de débito?",
+      "categoria_esperada": "pregunta",
+      "salida": "```json\n{\n  \"categoria\": \"pregunta\",\n  \"prioridad\": \"media\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "¿Cómo reseteo mi contraseña si ya no tengo acceso al correo?",
+      "categoria_esperada": "pregunta",
+      "salida": "{\n  \"categoria\": \"pregunta\",\n  \"prioridad\": \"alta\"\n}",
+      "incumple_formato": null
+    },
+    {
+      "mensaje": "¿Qué horario tiene el soporte telefónico los sábados?",
+      "categoria_esperada": "pregunta",
+      "salida": "```json\n{\n  \"categoria\": \"pregunta\",\n  \"prioridad\": \"baja\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "¿Puedo cambiar la dirección de entrega después de comprar?",
+      "categoria_esperada": "pregunta",
+      "salida": "```json\n{\n  \"categoria\": \"pregunta\",\n  \"prioridad\": \"media\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "¿El reembolso incluye el costo del envío?",
+      "categoria_esperada": "pregunta",
+      "salida": "{\n  \"categoria\": \"pregunta\",\n  \"prioridad\": \"media\"\n}",
+      "incumple_formato": null
+    },
+    {
+      "mensaje": "¿Cuántos tickets puedo tener abiertos a la vez?",
+      "categoria_esperada": "pregunta",
+      "salida": "```json\n{\n  \"categoria\": \"pregunta\",\n  \"prioridad\": \"baja\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "Mi pedido llegó roto y nadie contesta mis correos, estoy furioso.",
+      "categoria_esperada": "queja",
+      "salida": "```json\n{\n  \"categoria\": \"queja\",\n  \"prioridad\": \"alta\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "Es la tercera vez que me cobran de más y siguen sin corregirlo.",
+      "categoria_esperada": "queja",
+      "salida": "{\n  \"categoria\": \"queja\",\n  \"prioridad\": \"alta\"\n}",
+      "incumple_formato": null
+    },
+    {
+      "mensaje": "La página de pagos falla siempre justo al confirmar, es inaceptable.",
+      "categoria_esperada": "queja",
+      "salida": "{\n  \"categoria\": \"queja\",\n  \"prioridad\": \"alta\"\n}",
+      "incumple_formato": null
+    },
+    {
+      "mensaje": "Me prometieron una llamada ayer y nunca llegó.",
+      "categoria_esperada": "queja",
+      "salida": "```json\n{\n  \"categoria\": \"queja\",\n  \"prioridad\": \"alta\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "El repartidor dejó el paquete en la calle, perdí mi pedido.",
+      "categoria_esperada": "queja",
+      "salida": "```json\n{\n  \"categoria\": \"queja\",\n  \"prioridad\": \"alta\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "Tardaron dos semanas en responder algo tan simple, pésimo servicio.",
+      "categoria_esperada": "queja",
+      "salida": "{\n  \"categoria\": \"queja\",\n  \"prioridad\": \"alta\"\n}",
+      "incumple_formato": null
+    },
+    {
+      "mensaje": "La aplicación me sacó de mi cuenta y perdí el carrito otra vez.",
+      "categoria_esperada": "queja",
+      "salida": "```json\n{\n  \"categoria\": \"queja\",\n  \"prioridad\": \"alta\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "Sería útil poder filtrar mis tickets por fecha.",
+      "categoria_esperada": "sugerencia",
+      "salida": "```json\n{\n  \"categoria\": \"sugerencia\",\n  \"prioridad\": \"baja\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "Recomiendo agregar notificaciones push cuando respondan mi consulta.",
+      "categoria_esperada": "sugerencia",
+      "salida": "```json\n{\n  \"categoria\": \"sugerencia\",\n  \"prioridad\": \"baja\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "Podrían mostrar el tiempo estimado de respuesta al abrir un ticket.",
+      "categoria_esperada": "sugerencia",
+      "salida": "```json\n{\n  \"categoria\": \"sugerencia\",\n  \"prioridad\": \"baja\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    },
+    {
+      "mensaje": "Me gustaría poder calificar la atención al cerrar un ticket.",
+      "categoria_esperada": "sugerencia",
+      "salida": "{\n  \"categoria\": \"sugerencia\",\n  \"prioridad\": \"baja\"\n}",
+      "incumple_formato": null
+    },
+    {
+      "mensaje": "Propongo agregar un chat en vivo para consultas urgentes.",
+      "categoria_esperada": "sugerencia",
+      "salida": "{\n  \"categoria\": \"sugerencia\",\n  \"prioridad\": \"media\"\n}",
+      "incumple_formato": null
+    },
+    {
+      "mensaje": "Sería bueno guardar mis direcciones frecuentes en el perfil.",
+      "categoria_esperada": "sugerencia",
+      "salida": "```json\n{\n  \"categoria\": \"sugerencia\",\n  \"prioridad\": \"baja\"\n}\n```",
+      "incumple_formato": "no es JSON puro"
+    }
+  ]
+}
