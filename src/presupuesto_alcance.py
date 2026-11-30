@@ -10,7 +10,7 @@ Uso: python -m src.presupuesto_alcance
 
 # SUPUESTO a confirmar: horas totales que realmente tengo hasta la entrega.
 HORAS_DISPONIBLES = 50
-RESERVAS = {"pruebas": 6, "documentación": 4, "defensa": 3}
+RESERVAS = {"pruebas": 6, "documentación": 4, "defensa": 3, "imprevistos": 4}
 FACTOR_NOVEDAD = 1.5  # tecnología que todavía no he usado: se calcula con 50 % más
 
 CAPAS_OBLIGATORIAS = {

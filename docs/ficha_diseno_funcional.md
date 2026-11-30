@@ -27,10 +27,10 @@ El equipo de soporte de una empresa que vende productos recibe a diario mensajes
 ### Alcance
 
 Imprescindible: RF-01, RF-02, RF-03, RF-04, RF-05
-Deseable: RF-06, RF-07 (el RF-07 solo si sobra tiempo: no cabe en el presupuesto de horas)
+Deseable: RF-06, RF-07 (solo si sobra tiempo: ninguno cabe en el presupuesto de horas)
 Fuera de alcance: RF-08 (exige personal y canales de atención en tiempo real que este proyecto no tiene)
 
-Comprobado con `python -m src.presupuesto_alcance`: de 50 horas disponibles se reservan 13 (pruebas 6, documentación 4, defensa 3) y quedan 37 para funcionalidades. Los imprescindibles, junto con la API y el contenedor de la sección 3, suman 32,5 horas; con el RF-06 son 35,5 horas de 37. El RF-07 (9 horas) no cabe. Las horas disponibles son un supuesto mío y debo confirmarlas.
+Comprobado con `python -m src.presupuesto_alcance`: de 50 horas disponibles se reservan 17 (pruebas 6, documentación 4, defensa 3, imprevistos 4) y quedan 33 para funcionalidades. Los imprescindibles, junto con la API y el contenedor de la sección 3, suman 32,5 horas de 33, así que no cabe ningún deseable: el RF-06 (3 horas) y el RF-07 (9 horas) quedan fuera del plan. Las horas disponibles son un supuesto mío y debo confirmarlas.
 
 ## 3. Arquitectura
 
@@ -46,8 +46,30 @@ El diagrama muestra la frontera del contenedor, lo que viaja en cada flecha (men
 
 ## 4. Criterios de aceptación
 
-[PENDIENTE: se completa en el Bloque 34]
+- CA-01 (RF-01): Ante el mensaje "¿Dónde descargo la factura de mi último pedido?", la salida se convierte a JSON sin error, tiene exactamente las claves categoria y prioridad, y categoria vale "pregunta".
+- CA-02 (RF-01): Caso negativo: ante un mensaje vacío, el sistema no entrega ninguna clasificación y responde con un error que pide escribir el mensaje.
+- CA-03 (RF-02): Ante "¿En qué estado está el ticket T-1001? Muéstrame el historial", la respuesta dice "en revisión por el equipo técnico" e incluye los tres pasos "creado", "asignado a soporte técnico" y "en revisión".
+- CA-04 (RF-02): Caso negativo: ante "¿Cómo va el ticket T-9999?", la respuesta dice que no se encontró ningún ticket con ese número y no menciona ningún estado.
+- CA-05 (RF-03): Ante "¿Cuántas veces se reintenta una llamada?", la respuesta indica 3 veces y su cita [n] corresponde a un fragmento de la fuente reintentos.md.
+- CA-06 (RF-03): Caso negativo: ante "¿Cuál es la capital de Francia?", que la documentación no cubre, la respuesta dice que el contexto no alcanza y no contiene ninguna cita [n].
+- CA-07 (RF-04): Con un precio de 50 000 pesos y 5 días desde la compra el reembolso es de $50000; con 20 días es de $40000; y con 45 días la respuesta dice que ya no corresponde reembolso.
+- CA-08 (RF-05): Si la persona responde "s", el reembolso se ejecuta y queda una línea con aprobado=true en `docs/aprobaciones_agente.jsonl`.
+- CA-09 (RF-05): Caso negativo: si la persona responde "n" o no responde en 300 segundos, el reembolso no se ejecuta, el resultado dice "no aprobado" y queda una línea con aprobado=false.
+- CA-10 (RNF-01): Al medir con `src/registro_rag.py` las 15 preguntas de evaluación enviadas al punto `/consulta`, al menos 14 tienen un tiempo_total_ms de 4 000 o menos.
+- CA-11 (RNF-02): Al ejecutar `python -m src.evaluacion_recuperacion 3` dentro del contenedor, el promedio de recall que imprime es de 0.90 o más.
+- CA-12 (RNF-03): De los 20 mensajes de prueba de `docs/medicion_formato_json.json`, al menos 19 salidas del sistema se convierten con json.loads sin ningún preprocesamiento y tienen exactamente las claves categoria y prioridad.
+- CA-13 (RNF-04): Al ejecutar `pytest tests/test_agente_supervision.py` hay 0 pruebas fallidas, incluida la del reembolso rechazado, que no debe dejar ninguna ejecución del reembolso.
 
 ## 5. Plan por hitos
 
-[PENDIENTE: se completa en el Bloque 34]
+Horas disponibles: 50 h
+Margen de imprevistos: 4 h
+
+- H1 (4 h): Clasificación con salida JSON siempre válida: quitar el bloque de código de la salida y validar las dos claves. Cubre: RF-01, RNF-03. Se comprueba con: CA-01, CA-02, CA-12.
+- H2 (6 h): Flujo único que consulta tickets, responde con la documentación citada y calcula reembolsos. Cubre: RF-02, RF-03, RF-04. Se comprueba con: CA-03, CA-04, CA-05, CA-06, CA-07.
+- H3 (6 h): Reembolso con aprobación humana y registro de cada decisión, listo para recibir la respuesta desde la API. Cubre: RF-05, RNF-04. Se comprueba con: CA-08, CA-09, CA-13.
+- H4 (9 h): API HTTP con el punto /consulta que expone los cinco requerimientos imprescindibles. Cubre: RF-01, RF-02, RF-03, RF-04, RF-05, RNF-01. Se comprueba con: CA-10.
+- H5 (7,5 h): Contenedor Docker con vectorstore/ como volumen y la clave como variable de entorno, donde la evaluación de la recuperación corre igual que fuera. Cubre: RNF-02. Se comprueba con: CA-11.
+- H6 (13 h): Reserva de pruebas, documentación y defensa: verificación final de las métricas y ensayo de la defensa. Cubre: RNF-01, RNF-02, RNF-03, RNF-04. Se comprueba con: CA-10, CA-11, CA-12, CA-13.
+
+Horas planificadas: 45,5 h, dentro del tope de 46 h (50 h menos 4 h de margen). Las 32,5 h de construcción (H1 a H5) salen de `python -m src.presupuesto_alcance`; las 13 h de H6 son las reservas de pruebas (6), documentación (4) y defensa (3).
