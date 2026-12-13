@@ -32,7 +32,7 @@ def test_ticket_con_historial_y_sin_el():
 def test_ticket_inexistente_da_404_sin_estado():
     r = cliente.get("/tickets/T-9999")
     assert r.status_code == 404 and "estado" not in r.text
-    assert "No se encontró ningún ticket" in r.json()["detail"]
+    assert "No se encontró ningún ticket" in r.json()["mensaje"]
 
 
 @pytest.mark.parametrize("dias,monto,corresponde", [(5, 50000, True), (10, 50000, True), (11, 40000, True), (30, 40000, True), (31, 0, False)])
@@ -47,9 +47,9 @@ def test_reembolso_rechaza_valores_negativos():
 
 def test_mensaje_y_pregunta_vacios_dan_422_con_mensaje_claro():
     r = cliente.post("/clasificaciones", json={"mensaje": "   "})
-    assert r.status_code == 422 and "Escribe el mensaje" in r.json()["detail"][0]["msg"]
+    assert r.status_code == 422 and "Escribe el mensaje" in r.json()["mensaje"]
     r = cliente.post("/consultas", json={"pregunta": ""})
-    assert r.status_code == 422 and "Escribe la pregunta" in r.json()["detail"][0]["msg"]
+    assert r.status_code == 422 and "Escribe la pregunta" in r.json()["mensaje"]
 
 
 def test_consulta_devuelve_respuesta_y_fuentes(monkeypatch):
@@ -67,7 +67,7 @@ def test_clasificacion_valida_y_error_502_si_la_salida_es_invalida(monkeypatch):
 
     monkeypatch.setattr(logica, "clasificar", falla)
     r = cliente.post("/clasificaciones", json={"mensaje": "x"})
-    assert r.status_code == 502 and "JSON" in r.json()["detail"]
+    assert r.status_code == 502 and "JSON" in r.json()["mensaje"]
 
 
 def test_extraer_clasificacion_quita_el_bloque_de_codigo():
@@ -99,6 +99,32 @@ def test_todos_los_campos_de_los_esquemas_tienen_descripcion():
     from src.servicio import esquemas
 
     for nombre in ("Consulta", "Respuesta", "MensajeCliente", "Clasificacion", "EstadoTicket",
-                   "SolicitudReembolso", "CalculoReembolso"):
+                   "SolicitudReembolso", "CalculoReembolso", "ErrorRespuesta"):
         for campo, info in getattr(esquemas, nombre).model_fields.items():
             assert info.description, f"{nombre}.{campo}"
+
+
+def test_error_interno_no_filtra_detalles(monkeypatch, caplog):
+    def falla(pregunta):
+        raise RuntimeError("clave secreta en C:/ruta/interna")
+
+    monkeypatch.setattr(logica, "responder", falla)
+    r = TestClient(app, raise_server_exceptions=False).post("/consultas", json={"pregunta": "hola"})
+    assert r.status_code == 500 and r.json()["codigo"] == "error_interno"
+    assert "secreta" not in r.text
+    assert "clave secreta" in caplog.text  # el detalle sí queda en el registro del servidor
+
+
+def test_405_conserva_la_cabecera_allow():
+    r = cliente.get("/consultas")
+    assert r.status_code == 405 and r.headers["allow"] == "POST"
+
+
+def test_openapi_documenta_los_errores_con_el_formato_comun():
+    rutas = cliente.get("/openapi.json").json()["paths"]
+    for ruta, operaciones in rutas.items():
+        for operacion in operaciones.values():
+            for estado, respuesta in operacion["responses"].items():
+                if int(estado) >= 400:
+                    esquema = respuesta["content"]["application/json"]["schema"]["$ref"]
+                    assert esquema.endswith("/ErrorRespuesta"), (ruta, estado)

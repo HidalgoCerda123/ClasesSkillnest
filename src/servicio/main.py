@@ -4,9 +4,12 @@ Arrancar desde la raíz del repo: uvicorn src.servicio.main:app --reload
 Documentación automática en http://127.0.0.1:8000/docs
 """
 
-from fastapi import FastAPI, HTTPException
+from typing import Annotated
 
-from src.servicio import logica
+from fastapi import FastAPI, HTTPException, Path
+
+from src.servicio import errores, logica
+from src.servicio.errores import documentar
 from src.servicio.esquemas import (
     CalculoReembolso,
     Clasificacion,
@@ -23,6 +26,7 @@ app = FastAPI(
     description="Clasifica mensajes de clientes, responde con la documentación citando "
     "la fuente, consulta tickets y calcula reembolsos.",
 )
+errores.registrar(app)
 
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar que el servicio está activo")
@@ -31,7 +35,8 @@ def salud():
 
 
 @app.post("/consultas", response_model=Respuesta, tags=["consultas"],
-          summary="Responder una pregunta con la documentación y sus fuentes")
+          summary="Responder una pregunta con la documentación y sus fuentes",
+          responses=documentar(422, 500))
 def crear_consulta(consulta: Consulta):
     texto, fuentes = logica.responder(consulta.pregunta)
     return Respuesta(respuesta=texto, fuentes=fuentes)
@@ -39,7 +44,7 @@ def crear_consulta(consulta: Consulta):
 
 @app.post("/clasificaciones", response_model=Clasificacion, tags=["clasificaciones"],
           summary="Clasificar un mensaje por tipo y prioridad",
-          responses={502: {"description": "El clasificador devolvió una salida con formato inválido."}})
+          responses=documentar(422, 500, 502))
 def crear_clasificacion(mensaje: MensajeCliente):
     try:
         return logica.clasificar(mensaje.mensaje)
@@ -49,8 +54,11 @@ def crear_clasificacion(mensaje: MensajeCliente):
 
 @app.get("/tickets/{numero_ticket}", response_model=EstadoTicket, tags=["tickets"],
          summary="Consultar el estado de un ticket y, si se pide, su historial",
-         responses={404: {"description": "No existe un ticket con ese número."}})
-def obtener_ticket(numero_ticket: str, incluir_historial: bool = False):
+         responses=documentar(404, 422, 500))
+def obtener_ticket(
+    numero_ticket: Annotated[str, Path(pattern=r"^[Tt]-[0-9]{4}$", description="Número de ticket, como T-1001.")],
+    incluir_historial: bool = False,
+):
     ticket = logica.estado_ticket(numero_ticket, incluir_historial)
     if ticket is None:
         raise HTTPException(
@@ -61,6 +69,7 @@ def obtener_ticket(numero_ticket: str, incluir_historial: bool = False):
 
 
 @app.post("/reembolsos/calculos", response_model=CalculoReembolso, tags=["reembolsos"],
-          summary="Calcular cuánto se devolvería por un producto")
+          summary="Calcular cuánto se devolvería por un producto",
+          responses=documentar(422, 500))
 def crear_calculo_reembolso(solicitud: SolicitudReembolso):
     return logica.calcular_reembolso(solicitud.precio, solicitud.dias_desde_compra)

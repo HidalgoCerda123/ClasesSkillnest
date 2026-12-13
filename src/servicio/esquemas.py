@@ -1,26 +1,27 @@
 """Contrato de la API: qué entra y qué sale de cada endpoint (Bloque 35)."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, StringConstraints
+
+MAX_CARACTERES = 500
+
+# Se recortan los espacios antes de medir: "   " cuenta como vacío.
+TextoCliente = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_CARACTERES)
+]
 
 
-def _no_vacio(valor: str, mensaje: str) -> str:
-    if not valor.strip():
-        raise ValueError(mensaje)
-    return valor
+class ErrorRespuesta(BaseModel):
+    codigo: str = Field(description="Identificador estable del error.", examples=["entrada_invalida"])
+    mensaje: str = Field(description="Explicación para quien llama.", examples=["Escribe la pregunta."])
 
 
 class Consulta(BaseModel):
-    pregunta: str = Field(
+    pregunta: TextoCliente = Field(
         description="Pregunta del cliente sobre las políticas o el funcionamiento del soporte.",
         examples=["¿Cuántas veces se reintenta una llamada?"],
     )
-
-    @field_validator("pregunta")
-    @classmethod
-    def pregunta_con_texto(cls, valor):
-        return _no_vacio(valor, "Escribe la pregunta.")
 
 
 class Respuesta(BaseModel):
@@ -33,15 +34,10 @@ class Respuesta(BaseModel):
 
 
 class MensajeCliente(BaseModel):
-    mensaje: str = Field(
+    mensaje: TextoCliente = Field(
         description="Mensaje que escribió el cliente y que se quiere clasificar.",
         examples=["¿Dónde descargo la factura de mi último pedido?"],
     )
-
-    @field_validator("mensaje")
-    @classmethod
-    def mensaje_con_texto(cls, valor):
-        return _no_vacio(valor, "Escribe el mensaje del cliente.")
 
 
 class Clasificacion(BaseModel):
@@ -63,7 +59,7 @@ class EstadoTicket(BaseModel):
 
 
 class SolicitudReembolso(BaseModel):
-    precio: float = Field(ge=0, description="Precio pagado por el producto, en pesos.", examples=[50000])
+    precio: float = Field(ge=0, allow_inf_nan=False, description="Precio pagado por el producto, en pesos.", examples=[50000])
     dias_desde_compra: int = Field(ge=0, description="Días que pasaron desde la compra.", examples=[20])
 
 

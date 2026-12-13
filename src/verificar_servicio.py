@@ -59,7 +59,7 @@ def ca_01():
 def ca_02():
     """CA-02 (RF-01), caso negativo: mensaje vacío, sin clasificación y con error que lo pide."""
     r = cliente.post("/clasificaciones", json={"mensaje": ""})
-    detalle = r.json()["detail"][0]["msg"]
+    detalle = r.json()["mensaje"]
     ok = r.status_code == 422 and "categoria" not in r.text and "Escribe el mensaje" in detalle
     return ok, f"{r.status_code} {detalle}"
 
@@ -76,7 +76,7 @@ def ca_03():
 def ca_04():
     """CA-04 (RF-02), caso negativo: T-9999 no existe y no se inventa ningún estado."""
     r = cliente.get("/tickets/T-9999")
-    ok = r.status_code == 404 and "No se encontró ningún ticket" in r.json()["detail"] and "estado" not in r.text
+    ok = r.status_code == 404 and "No se encontró ningún ticket" in r.json()["mensaje"] and "estado" not in r.text
     return ok, f"{r.status_code} {r.json()}"
 
 
