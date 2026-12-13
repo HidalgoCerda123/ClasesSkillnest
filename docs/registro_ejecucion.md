@@ -5,25 +5,25 @@ La tabla la genera `python -m src.registrar_ejecucion`; no la edites a mano.
 <!-- AUTO:INICIO -->
 | Hecho | Valor |
 | --- | --- |
-| Fecha | 2026-12-13 17:22 |
-| Commit | 4483d64 |
+| Fecha | 2026-12-13 17:45 |
+| Commit | 8b192ff |
 | Código sin confirmar | no |
-| Huella del código | cfdfdb87f34eaf85 |
+| Huella del código | 2ed36eda9a8d1ceb |
 | Modelo | gemini-3.5-flash-lite (real) |
 | Componentes de respaldo | ninguno |
 | Entorno del servicio | desarrollo |
-| Pruebas (pytest) | 182 passed |
+| Pruebas (pytest) | 190 passed |
 | Escenarios cumplidos | 15 de 15 |
 | Dos corridas iguales | sí |
 | Iteraciones de ajuste | 4 |
 | Ajustes conservados | 3 |
 
-Firma: c7c32ac27e391618
+Firma: 5e4b5802283fc65d
 <!-- AUTO:FIN -->
 
 ## Qué se observó
 
-La línea de base cumplía 11 de 15 escenarios: la página no consultaba tickets, no calculaba el monto de un reembolso y nombraba dos de las tres herramientas del agente. Después de los ajustes de la [bitácora](bitacora_ajustes.md) se cumplen los 15, con los mismos resultados en dos corridas. Las preguntas con número de ticket, o con precio y días, se responden ahora desde los datos y sin llamar al modelo.
+La línea de base cumplía 11 de 15 escenarios: la página no consultaba tickets, no calculaba el monto de un reembolso y nombraba dos de las tres herramientas del agente. Después de los ajustes de la [bitácora](bitacora_ajustes.md) se cumplen los 15, con los mismos resultados en dos corridas. Las preguntas con número de ticket, o con precio y días, se responden ahora desde los datos y sin llamar al modelo. La [Matriz de Pruebas](matriz_pruebas.md) cumple 4 de 5 escenarios; el que falla es la aprobación de reembolsos, que la API no expone.
 
 ## Qué no se probó
 
