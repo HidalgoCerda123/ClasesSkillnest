@@ -54,8 +54,36 @@ def _obtener_retriever():
     return _retriever
 
 
+NUMERO_TICKET = re.compile(r"\bT-\d{4}\b", re.IGNORECASE)
+PIDE_REEMBOLSO = re.compile(r"devuelv|devoluci|reembols", re.IGNORECASE)
+PRECIO = re.compile(r"\$\s*(\d[\d.]*)|(\d[\d.]*)\s*pesos", re.IGNORECASE)
+DIAS = re.compile(r"(\d+)\s*d[ií]as", re.IGNORECASE)
+
+
+def responder_directo(pregunta: str) -> str | None:
+    """Respuesta desde los datos (sin modelo), o None si es de documentación."""
+    ticket = NUMERO_TICKET.search(pregunta)
+    if not ticket:
+        precio, dias = PRECIO.search(pregunta), DIAS.search(pregunta)
+        if not (precio and dias and PIDE_REEMBOLSO.search(pregunta)):
+            return None
+        monto = int((precio.group(1) or precio.group(2)).replace(".", ""))
+        return calcular_reembolso(monto, int(dias.group(1)))["mensaje"]
+    numero = ticket.group().upper()
+    datos = estado_ticket(numero, bool(re.search(r"historial|pasos", pregunta, re.IGNORECASE)))
+    if datos is None:
+        return f"No se encontró ningún ticket con el número {numero}."
+    texto = f"El ticket {numero} está {datos['estado']}."
+    if datos["historial"]:
+        texto += f" Historial: {', '.join(datos['historial'])}."
+    return texto
+
+
 def responder(pregunta: str) -> tuple[str, list[str]]:
-    """Responde con la documentación y devuelve (texto, fuentes citadas)."""
+    """Devuelve (texto, fuentes citadas). Lo que sale de datos no cita fuentes."""
+    directa = responder_directo(pregunta)
+    if directa:
+        return directa, []
     fragmentos = cadena.recuperar(_obtener_retriever(), pregunta)
     prompt, citas = cadena.construir_prompt(pregunta, fragmentos)
     salida = cadena.empaquetar(cadena.generar(_obtener_modelo(), prompt), citas)
