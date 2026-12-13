@@ -106,6 +106,8 @@ pytest
 
 | Comando | Qué comprueba |
 | --- | --- |
+| `pytest tests/parciales` | Cada componente por separado ([plan](docs/pruebas_parciales.md)) |
+| `python -m src.verificar_parciales` | El plan, las pruebas parciales y su aislamiento |
 | `python -m src.verificar_stack` | La solución levantada con Compose |
 | `python -m src.verificar_entrega` | Archivos, Dockerfiles, secretos y documentación |
 | `python -m src.buscar_secretos` | Que no haya claves en el repo ni en su historial |

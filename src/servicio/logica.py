@@ -14,8 +14,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from src.agente_con_herramientas import TICKETS, porcentaje_de_reembolso
 from src.consumir_gemini import MODELO
 from src.indexar_corpus import crear_embeddings
-from src.recuperacion import DIRECTORIO_VECTORSTORE, PROMPT_TEMPLATE, formatear_contexto
-from src.servicio import config
+from src.recuperacion import DIRECTORIO_VECTORSTORE
+from src.servicio import cadena, config
+from src.servicio.cadena import fuentes_citadas  # noqa: F401
 
 K = 3
 CATEGORIAS = {"pregunta", "queja", "sugerencia"}
@@ -53,23 +54,12 @@ def _obtener_retriever():
     return _retriever
 
 
-def fuentes_citadas(texto: str, citas: dict[int, str]) -> list[str]:
-    """Documentos de las citas [n] que la respuesta realmente usa, sin repetir."""
-    fuentes = []
-    for numero in (int(n) for n in re.findall(r"\[(\d+)\]", texto)):
-        fuente = citas.get(numero)
-        if fuente and fuente not in fuentes:
-            fuentes.append(fuente)
-    return fuentes
-
-
 def responder(pregunta: str) -> tuple[str, list[str]]:
     """Responde con la documentación y devuelve (texto, fuentes citadas)."""
-    chunks = _obtener_retriever().invoke(pregunta)
-    contexto, citas = formatear_contexto(chunks)
-    prompt = PROMPT_TEMPLATE.format(contexto=contexto, pregunta=pregunta)
-    texto = _obtener_modelo().invoke(prompt).text
-    return texto, fuentes_citadas(texto, citas)
+    fragmentos = cadena.recuperar(_obtener_retriever(), pregunta)
+    prompt, citas = cadena.construir_prompt(pregunta, fragmentos)
+    salida = cadena.empaquetar(cadena.generar(_obtener_modelo(), prompt), citas)
+    return salida["respuesta"], salida["fuentes"]
 
 
 def extraer_clasificacion(salida: str) -> dict:
