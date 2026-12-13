@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asistente de soporte</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    textarea { width: 100%; box-sizing: border-box; font: inherit; }
+    button { margin-top: .5rem; padding: .4rem 1rem; font: inherit; }
+    #respuesta { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Asistente de soporte</h1>
+  <form id="formulario">
+    <label for="pregunta">Tu pregunta (máximo 500 caracteres)</label>
+    <textarea id="pregunta" rows="3" maxlength="500" required></textarea>
+    <button>Preguntar</button>
+  </form>
+  <p id="respuesta" aria-live="polite"></p>
+  <p id="fuentes"></p>
+  <script>
+    const formulario = document.getElementById("formulario");
+    const respuesta = document.getElementById("respuesta");
+    const fuentes = document.getElementById("fuentes");
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const boton = formulario.querySelector("button");
+      boton.disabled = true;
+      respuesta.textContent = "Consultando…";
+      fuentes.textContent = "";
+      try {
+        const r = await fetch("/preguntar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pregunta: document.getElementById("pregunta").value }),
+        });
+        const datos = await r.json();
+        respuesta.textContent = r.ok ? datos.respuesta : datos.mensaje;
+        if (r.ok && datos.fuentes.length) fuentes.textContent = "Fuentes: " + datos.fuentes.join(", ");
+      } catch {
+        respuesta.textContent = "No se pudo contactar con la interfaz.";
+      }
+      boton.disabled = false;
+    });
+  </script>
+</body>
+</html>

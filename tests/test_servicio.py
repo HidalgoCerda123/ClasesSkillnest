@@ -9,7 +9,7 @@ cliente = TestClient(app)
 
 def test_arranca_y_muestra_docs_sin_clave_de_api(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    assert cliente.get("/salud").json() == {"estado": "ok"}
+    assert cliente.get("/salud").json()["estado"] == "ok"
     assert cliente.get("/docs").status_code == 200
     assert logica._modelo is None or logica._modelo  # no se exige crearlo al importar
 
@@ -128,3 +128,29 @@ def test_openapi_documenta_los_errores_con_el_formato_comun():
                 if int(estado) >= 400:
                     esquema = respuesta["content"]["application/json"]["schema"]["$ref"]
                     assert esquema.endswith("/ErrorRespuesta"), (ruta, estado)
+
+
+@pytest.mark.parametrize("ruta,cuerpo", [("/consultas", {"pregunta": "hola"}),
+                                         ("/clasificaciones", {"mensaje": "hola"})])
+def test_sin_clave_responde_503_y_salud_lo_avisa(monkeypatch, ruta, cuerpo):
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setattr(logica, "_modelo", None)
+    monkeypatch.setattr(logica, "_retriever", None)
+    r = cliente.post(ruta, json=cuerpo)
+    assert r.status_code == 503 and r.json()["codigo"] == "modelo_no_configurado"
+    assert cliente.get("/salud").json()["modelo_configurado"] is False
+
+
+def test_salud_muestra_el_entorno_sin_mostrar_la_clave(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-falsa-de-prueba")
+    monkeypatch.setenv("ENTORNO", "pruebas")
+    r = cliente.get("/salud")
+    assert r.json() == {"estado": "ok", "entorno": "pruebas", "modelo_configurado": True}
+    assert "clave-falsa" not in r.text
+
+
+def test_cuerpo_que_no_es_utf8_da_un_error_en_espanol():
+    r = cliente.post("/consultas", content=b'{"pregunta": "\xbfhola?"}',
+                     headers={"Content-Type": "application/json"})
+    assert r.status_code == 400 and r.json()["codigo"] == "cuerpo_ilegible"
+    assert "UTF-8" in r.json()["mensaje"]

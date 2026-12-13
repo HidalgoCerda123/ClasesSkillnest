@@ -1,27 +1,122 @@
-# Plantilla de repositorio base — Especialización en Desarrollo con IA Generativa (Accenture)
+# Asistente de soporte
 
-Esta es la estructura base que vas a usar como punto de partida para tu proyecto en este programa. Es la misma estructura que vas a ir ampliando bloque a bloque, hasta llegar a la aplicación completa que entregas en el Gate 3.
+Responde preguntas usando solo la documentación del proyecto (y cita la fuente), clasifica mensajes de clientes, informa el estado de un ticket y calcula reembolsos. Los tickets son datos de ejemplo. Es el proyecto de la Especialización en Desarrollo con IA Generativa (Accenture, Skillnest).
 
-## Cómo empezar
+Se compone de dos servicios:
 
-Estos pasos se completan de forma progresiva a lo largo de la Unidad U1.2, no todos el mismo día:
+| Servicio | Dirección | Qué es |
+| --- | --- | --- |
+| `api` | http://localhost:8000/docs | API con FastAPI; `/docs` permite probar cada operación |
+| `interfaz` | http://localhost:8080 | Página para hacer preguntas; habla con la `api` |
 
-1. Descarga este archivo comprimido (adjunto en la plataforma) y descomprímelo en tu computador. Inicializa el control de versiones sobre esa carpeta y registra tu primer commit con esta estructura base, tal como llegó, antes de modificar nada.
-2. Crea tu entorno virtual de Python (por ejemplo, con `venv`) y actívalo.
-3. Instala las dependencias que necesites y regístralas en `requirements.txt` (al inicio puede estar vacío o con muy pocas). Para desarrollar y ejecutar las pruebas instala `requirements-dev.txt`; `requirements.txt` es solo lo que necesita el servicio.
-4. Copia `.env.example` a un archivo nuevo llamado `.env`, y completa ahí tus credenciales reales (llaves de API, tokens). El archivo `.env` nunca se sube al repositorio: ya está excluido en `.gitignore`.
+## Requisitos
 
-## Estructura de carpetas
+- Git.
+- Docker con Compose. En Windows o macOS, Docker Desktop **abierto**. Compruébalo con `docker ps` y `docker compose version`.
+- Una clave de la API de Gemini propia: https://aistudio.google.com/apikey
+- Los puertos 8000 y 8080 libres.
 
-- `src/` : todo el código fuente de tu proyecto va aquí.
-- `docs/` : documentación técnica del proyecto (diagramas, decisiones de arquitectura, notas).
-- `tests/` : pruebas de tu código (las vas a usar más adelante en el programa, cuando el proyecto lo requiera).
-- `requirements.txt` : dependencias de Python de tu proyecto, para que cualquier otra persona pueda reconstruir tu entorno con un solo comando.
-- `.env.example` : plantilla de las variables de entorno que tu proyecto necesita, sin valores reales. Tu archivo `.env` real (con tus credenciales) nunca se commitea.
-- `.gitignore` : le dice a Git qué archivos y carpetas ignorar (entre ellos, tu entorno virtual y tu archivo `.env`).
+No necesitas instalar Python para arrancar ni para comprobar el servicio.
 
-## Reglas que se mantienen durante todo el programa
+## Arranque
 
-- Ningún secreto (contraseña, llave de API, token) va escrito directamente en el código ni en ningún archivo que se suba al repositorio.
-- Cada proyecto nuevo tiene su propio entorno virtual: no se comparten dependencias entre proyectos distintos.
-- Todo el trabajo que se entrega en este programa vive en un repositorio de GitHub, sin excepción.
+Todos los comandos se ejecutan desde la carpeta del repositorio.
+
+1. Clona el repositorio y entra en él:
+
+   ```
+   git clone https://github.com/HidalgoCerda123/ClasesSkillnest.git
+   cd ClasesSkillnest
+   ```
+
+2. Crea tu archivo de configuración (en macOS o Linux usa `cp`):
+
+   ```
+   copy .env.example .env
+   ```
+
+   Abre `.env` y escribe tu clave después de `GEMINI_API_KEY=`, sin comillas.
+
+3. Construye las imágenes (la primera vez tarda unos minutos):
+
+   ```
+   docker compose build
+   ```
+
+4. Crea el índice de la documentación. Hace falta una sola vez y queda en `vectorstore/`:
+
+   ```
+   docker compose run --rm api python -m src.indexar_corpus
+   ```
+
+   Debe terminar con `Indexados ... chunks de 7 documentos`. En Linux, antes crea la carpeta y dale permiso de escritura al usuario del contenedor: `mkdir -p vectorstore && sudo chown 10001 vectorstore`.
+
+5. Levanta los dos servicios:
+
+   ```
+   docker compose up -d --wait
+   ```
+
+## Configuración
+
+| Variable | ¿Secreta? | Si falta |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Sí | La `api` arranca, pero preguntar y clasificar responden 503 |
+| `ENTORNO` | No | Vale `desarrollo` |
+
+Compose las lee de `.env`. Ese archivo nunca se sube a Git ni se copia a las imágenes. Si las cambias, repite `docker compose up -d --wait`.
+
+## Comprobación
+
+1. `docker compose ps` muestra `api` e `interfaz` como `healthy`.
+2. http://localhost:8000/salud responde `{"estado":"ok","entorno":"desarrollo","modelo_configurado":true}`.
+3. En http://localhost:8080, pregunta «¿Cuántas veces se reintenta una llamada?». Debe decir que hasta 3 veces y mostrar la fuente `reintentos.md`.
+4. http://localhost:8000/tickets/T-1001 responde que el ticket está en revisión; `/tickets/T-9999` responde 404.
+
+## Detener
+
+```
+docker compose down
+```
+
+El índice en `vectorstore/` se conserva.
+
+## Problemas frecuentes
+
+| Síntoma | Causa y solución |
+| --- | --- |
+| `port is already allocated` o `address already in use` | Otro programa usa el 8000 o el 8080. Búscalo con `docker ps --filter publish=8000`, `netstat -ano \| findstr :8000` (Windows) o `lsof -i :8000` (macOS, Linux). Ciérralo o cambia el puerto izquierdo en `compose.yaml`. |
+| `modelo_configurado` es `false` | Falta la clave en `.env`. Escríbela y repite `docker compose up -d --wait`. |
+| La respuesta dice que el contexto no alcanza para todo | El índice está vacío: repite el paso 4. |
+| `Cannot connect to the Docker daemon` | Docker Desktop no está abierto. |
+| Algo más falla | `docker compose logs api` |
+
+## Desarrollo y pruebas
+
+Requiere Python 3.14.
+
+```
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+pip install -r requirements-dev.txt
+pytest
+```
+
+`requirements.txt` es lo que necesita el servicio; `requirements-dev.txt` suma las pruebas.
+
+| Comando | Qué comprueba |
+| --- | --- |
+| `python -m src.verificar_stack` | La solución levantada con Compose |
+| `python -m src.verificar_entrega` | Archivos, Dockerfiles, secretos y documentación |
+| `python -m src.buscar_secretos` | Que no haya claves en el repo ni en su historial |
+
+Si cambias un puerto en `compose.yaml`, actualízalo también en `src/verificar_stack.py` y en este README.
+
+## Estructura
+
+- `src/`: código de la API (`src/servicio/`) y scripts del programa.
+- `interfaz/`: la página web, con su propio `Dockerfile`.
+- `tests/`: pruebas automáticas.
+- `docs/`: diseño, registros de pruebas y [verificación cruzada](docs/verificacion_cruzada.md).
+
+Ninguna clave se escribe en el código ni en un archivo que se suba al repositorio.

@@ -8,7 +8,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path
 
-from src.servicio import errores, logica
+from src.servicio import config, errores, logica
 from src.servicio.errores import documentar
 from src.servicio.esquemas import (
     CalculoReembolso,
@@ -31,12 +31,14 @@ errores.registrar(app)
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar que el servicio está activo")
 def salud():
-    return {"estado": "ok"}
+    # Dice si llegó la clave, sin mostrarla.
+    return {"estado": "ok", "entorno": config.entorno(),
+            "modelo_configurado": bool(config.clave_gemini())}
 
 
 @app.post("/consultas", response_model=Respuesta, tags=["consultas"],
           summary="Responder una pregunta con la documentación y sus fuentes",
-          responses=documentar(422, 500))
+          responses=documentar(422, 500, 503))
 def crear_consulta(consulta: Consulta):
     texto, fuentes = logica.responder(consulta.pregunta)
     return Respuesta(respuesta=texto, fuentes=fuentes)
@@ -44,7 +46,7 @@ def crear_consulta(consulta: Consulta):
 
 @app.post("/clasificaciones", response_model=Clasificacion, tags=["clasificaciones"],
           summary="Clasificar un mensaje por tipo y prioridad",
-          responses=documentar(422, 500, 502))
+          responses=documentar(422, 500, 502, 503))
 def crear_clasificacion(mensaje: MensajeCliente):
     try:
         return logica.clasificar(mensaje.mensaje)

@@ -6,10 +6,8 @@ así el servicio arranca y muestra /docs sin GEMINI_API_KEY.
 """
 
 import json
-import os
 import re
 
-from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -17,6 +15,7 @@ from src.agente_con_herramientas import TICKETS, porcentaje_de_reembolso
 from src.consumir_gemini import MODELO
 from src.indexar_corpus import crear_embeddings
 from src.recuperacion import DIRECTORIO_VECTORSTORE, PROMPT_TEMPLATE, formatear_contexto
+from src.servicio import config
 
 K = 3
 CATEGORIAS = {"pregunta", "queja", "sugerencia"}
@@ -39,17 +38,14 @@ class SalidaInvalida(ValueError):
 def _obtener_modelo():
     global _modelo
     if _modelo is None:
-        load_dotenv()
-        _modelo = ChatGoogleGenerativeAI(
-            model=MODELO, google_api_key=os.getenv("GEMINI_API_KEY")
-        )
+        _modelo = ChatGoogleGenerativeAI(model=MODELO, google_api_key=config.exigir_clave())
     return _modelo
 
 
 def _obtener_retriever():
     global _retriever
     if _retriever is None:
-        load_dotenv()
+        config.exigir_clave()  # crear_embeddings saldría con SystemExit
         vectorstore = Chroma(
             persist_directory=DIRECTORIO_VECTORSTORE, embedding_function=crear_embeddings()
         )

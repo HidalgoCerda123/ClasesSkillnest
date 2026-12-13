@@ -7,16 +7,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from src.servicio.config import ClaveNoConfigurada
 from src.servicio.esquemas import ErrorRespuesta
 
 registro = logging.getLogger("servicio")
 
 CODIGOS = {
+    400: "cuerpo_ilegible",
     404: "no_encontrado",
     405: "metodo_no_permitido",
     422: "entrada_invalida",
     500: "error_interno",
     502: "salida_invalida_del_modelo",
+    503: "modelo_no_configurado",
 }
 
 DESCRIPCIONES = {
@@ -24,6 +27,7 @@ DESCRIPCIONES = {
     422: "La entrada no cumple las restricciones (campos, formato o JSON).",
     500: "Error interno. El detalle queda solo en los registros del servidor.",
     502: "El modelo devolvió una salida con formato inválido.",
+    503: "El servicio arrancó sin la clave del modelo (GEMINI_API_KEY).",
 }
 
 # Qué pedirle al cliente cuando el campo falta o viene vacío.
@@ -86,8 +90,14 @@ def registrar(app: FastAPI) -> None:
     async def error_http(peticion: Request, error: HTTPException):
         # Los 404 de ruta y los 405 los genera Starlette con el texto en inglés.
         mensaje = {"Not Found": "La ruta no existe.",
-                   "Method Not Allowed": "Método no permitido en esta ruta."}.get(error.detail, error.detail)
+                   "Method Not Allowed": "Método no permitido en esta ruta.",
+                   "There was an error parsing the body":
+                       "No se pudo leer el cuerpo: envíalo como JSON en UTF-8."}.get(error.detail, error.detail)
         return _respuesta(error.status_code, mensaje, error.headers)
+
+    @app.exception_handler(ClaveNoConfigurada)
+    async def sin_clave(peticion: Request, error: ClaveNoConfigurada):
+        return _respuesta(503, str(error))
 
     @app.exception_handler(Exception)
     async def error_interno(peticion: Request, error: Exception):

@@ -1,7 +1,9 @@
 """Revisa 7 reglas del Dockerfile y .dockerignore sin construir nada (Bloque 37).
 
-Uso (desde la raíz del repo): python -m src.verificar_dockerfile
-Termina con código 0 solo si las 7 se cumplen.
+Uso (desde la raíz del repo):
+    python -m src.verificar_dockerfile                       # el de la API
+    python -m src.verificar_dockerfile interfaz/Dockerfile   # otro servicio
+Revisa el .dockerignore que está junto al Dockerfile. Termina con código 0 solo si las 7 se cumplen.
 """
 
 import re
@@ -52,7 +54,8 @@ def revisar(dockerfile: str, dockerignore: str) -> list[tuple[str, bool]]:
 
 
 if __name__ == "__main__":
-    archivos = [Path("Dockerfile"), Path(".dockerignore")]
+    dockerfile = Path(sys.argv[1] if len(sys.argv) > 1 else "Dockerfile")
+    archivos = [dockerfile, dockerfile.with_name(".dockerignore")]
     faltan = [str(a) for a in archivos if not a.is_file()]
     if faltan:
         sys.exit(f"No existe: {', '.join(faltan)}. Ejecuta esto desde la raíz del repo.")
@@ -60,5 +63,5 @@ if __name__ == "__main__":
     for regla, ok in resultados:
         print(f"[{'OK' if ok else 'FALLA'}] {regla}")
     cumplidas = sum(ok for _, ok in resultados)
-    print(f"\n{cumplidas} de {len(resultados)} reglas correctas")
+    print(f"\n{cumplidas} de {len(resultados)} reglas cumplidas")
     sys.exit(0 if cumplidas == len(resultados) else 1)
