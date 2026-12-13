@@ -55,6 +55,8 @@ def _obtener_retriever():
 
 
 NUMERO_TICKET = re.compile(r"\bT-\d{4}\b", re.IGNORECASE)
+PIDE_HISTORIAL = re.compile(
+    r"historial|pasos|ha(n)? pasado|ha(n)? hecho|seguimiento|recorrido|evoluci[oó]n", re.IGNORECASE)
 PIDE_REEMBOLSO = re.compile(r"devuelv|devoluci|reembols", re.IGNORECASE)
 PRECIO = re.compile(r"\$\s*(\d[\d.]*)|(\d[\d.]*)\s*pesos", re.IGNORECASE)
 DIAS = re.compile(r"(\d+)\s*d[ií]as", re.IGNORECASE)
@@ -70,7 +72,7 @@ def responder_directo(pregunta: str) -> str | None:
         monto = int((precio.group(1) or precio.group(2)).replace(".", ""))
         return calcular_reembolso(monto, int(dias.group(1)))["mensaje"]
     numero = ticket.group().upper()
-    datos = estado_ticket(numero, bool(re.search(r"historial|pasos", pregunta, re.IGNORECASE)))
+    datos = estado_ticket(numero, bool(PIDE_HISTORIAL.search(pregunta)))
     if datos is None:
         return f"No se encontró ningún ticket con el número {numero}."
     texto = f"El ticket {numero} está {datos['estado']}."

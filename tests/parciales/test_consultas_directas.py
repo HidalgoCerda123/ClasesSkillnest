@@ -31,3 +31,15 @@ def test_limite_sin_precio_o_sin_dias_va_a_la_documentacion():
                      "¿Me devuelven los 50000 pesos?",
                      "Pagué 50000 pesos hace 20 días, ¿llegó mi pedido?"):
         assert responder_directo(pregunta) is None
+
+
+def test_pide_el_historial_con_otras_palabras():
+    for pregunta in ("¿Qué ha pasado hasta ahora con mi ticket T-1003?",
+                     "Dame el seguimiento del T-1003",
+                     "¿Qué pasos se han dado en el T-1003?"):
+        assert "creado" in responder_directo(pregunta), pregunta
+
+
+def test_limite_preguntar_solo_el_estado_no_trae_historial():
+    for pregunta in ("¿En qué estado está el ticket T-1003?", "¿Qué pasa con el T-1003?"):
+        assert "Historial" not in responder_directo(pregunta), pregunta

@@ -30,7 +30,7 @@ DEFECTOS = {
     "reembolso": ("src/agente_con_herramientas.py",
                   "dias_desde_compra <= 10:", "dias_desde_compra < 10:"),
     "consultas_directas": ("src/servicio/logica.py",
-                           'r"historial|pasos"', 'r"pasos"'),
+                           'r"historial|pasos|', 'r"pasos|'),
     "corpus": ("src/indexar_corpus.py",
                "La tercera herramienta del agente, ", ""),
 }

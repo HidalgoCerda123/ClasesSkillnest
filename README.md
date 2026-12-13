@@ -110,6 +110,8 @@ pytest
 | `python -m src.verificar_ejecucion` | Escenarios de extremo a extremo y su [bitácora](docs/bitacora_ajustes.md) |
 | `python -m src.registrar_ejecucion` | Genera el [registro de ejecución](docs/registro_ejecucion.md) |
 | `python -m src.verificar_registro` | Que el registro esté completo y al día |
+| `python -m src.ejecutar_matriz --escribir` | La [Matriz de Pruebas](docs/matriz_pruebas.md) contra la solución levantada |
+| `python -m src.verificar_matriz` | Que la matriz y su registro cumplan las 6 reglas |
 | `python -m src.verificar_parciales` | El plan, las pruebas parciales y su aislamiento |
 | `python -m src.verificar_stack` | La solución levantada con Compose |
 | `python -m src.verificar_entrega` | Archivos, Dockerfiles, secretos y documentación |
