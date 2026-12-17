@@ -18,6 +18,8 @@ Cada archivo tiene pruebas de comportamiento, de caso límite y de contrato. Los
 | tickets | número y si se pide historial | estado o `None` | ninguno (datos de ejemplo) | `tests/parciales/test_tickets.py` | No normalizar mayúsculas ni espacios | sí |
 | reembolso | precio y días | porcentaje, monto y mensaje | ninguno | `tests/parciales/test_reembolso.py` | El día 10 ya no devuelve el 100 % | sí |
 | consultas_directas | pregunta | texto desde los datos o `None` | ninguno (datos de ejemplo) | `tests/parciales/test_consultas_directas.py` | No mostrar el historial cuando se pide «historial» | sí |
+| fundamentacion | respuesta, contexto y citas | lista de problemas (vacía si está fundamentada) | ninguno | `tests/parciales/test_fundamentacion.py` | Dejar pasar una cifra que no está en el contexto | sí |
+| seguridad | fragmentos o respuesta y claves | fragmentos limpios o texto seguro con motivos | ninguno | `tests/parciales/test_seguridad.py` | No ocultar los correos | sí |
 | corpus | documentos de ejemplo | fragmentos con su fuente | ninguno | `tests/parciales/test_corpus.py` | El fragmento de `generar_reembolso` pierde su contexto | sí |
 
 ## Hallazgo

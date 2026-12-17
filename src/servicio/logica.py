@@ -15,7 +15,7 @@ from src.agente_con_herramientas import TICKETS, porcentaje_de_reembolso
 from src.consumir_gemini import MODELO
 from src.indexar_corpus import crear_embeddings
 from src.recuperacion import DIRECTORIO_VECTORSTORE
-from src.servicio import cadena, config
+from src.servicio import cadena, config, fundamentacion
 from src.servicio.cadena import fuentes_citadas  # noqa: F401
 
 K = 3
@@ -87,8 +87,12 @@ def responder(pregunta: str) -> tuple[str, list[str]]:
     if directa:
         return directa, []
     fragmentos = cadena.recuperar(_obtener_retriever(), pregunta)
+    if not fragmentos:
+        return fundamentacion.SIN_INFORMACION, []
     prompt, citas = cadena.construir_prompt(pregunta, fragmentos)
-    salida = cadena.empaquetar(cadena.generar(_obtener_modelo(), prompt), citas)
+    contexto = " ".join(f.page_content for f in fragmentos)
+    salida = cadena.empaquetar(cadena.generar(_obtener_modelo(), prompt), citas,
+                               contexto=contexto, secretos=(config.clave_gemini(),))
     return salida["respuesta"], salida["fuentes"]
 
 

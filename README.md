@@ -112,6 +112,8 @@ pytest
 | `python -m src.verificar_registro` | Que el registro esté completo y al día |
 | `python -m src.ejecutar_matriz --escribir` | La [Matriz de Pruebas](docs/matriz_pruebas.md) contra la solución levantada |
 | `python -m src.verificar_matriz` | Que la matriz y su registro cumplan las 6 reglas |
+| `python -m src.verificar_mitigaciones` | Sondas de alucinación y ataques de inyección y fuga, en memoria |
+| `python -m src.verificar_riesgos --escribir` | La [matriz de riesgos](docs/matriz_riesgos.md): 6 reglas y la evidencia de cada riesgo |
 | `python -m src.verificar_parciales` | El plan, las pruebas parciales y su aislamiento |
 | `python -m src.verificar_stack` | La solución levantada con Compose |
 | `python -m src.verificar_entrega` | Archivos, Dockerfiles, secretos y documentación |

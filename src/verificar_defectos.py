@@ -31,6 +31,10 @@ DEFECTOS = {
                   "dias_desde_compra <= 10:", "dias_desde_compra < 10:"),
     "consultas_directas": ("src/servicio/logica.py",
                            'r"historial|pasos|', 'r"pasos|'),
+    "fundamentacion": ("src/servicio/fundamentacion.py",
+                       "if c not in conocidas]", "if False and c not in conocidas]"),
+    "seguridad": ("src/servicio/seguridad.py",
+                  'return CORREO.sub("[correo oculto]", texto), ["correo oculto"]', "return texto, []"),
     "corpus": ("src/indexar_corpus.py",
                "La tercera herramienta del agente, ", ""),
 }
